@@ -795,6 +795,7 @@ img {
     border-right: none;
     border-bottom: 1px solid var(--border);
     backdrop-filter: blur(10px);
+    background: var(--surface);
     background: color-mix(in srgb, var(--surface) 88%, transparent);
   }
   .nav {
