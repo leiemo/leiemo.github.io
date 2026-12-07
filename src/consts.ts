@@ -6,7 +6,7 @@ export const SITE = {
   /** 默认描述，用于首页与兜底 SEO */
   description: '记录学习、工作与生活的个人博客。',
   /** 生产环境地址，与 astro.config.mjs 的 site 保持一致 */
-  url: 'https://leijingyang.github.io',
+  url: 'https://leiemo.github.io',
   lang: 'zh-CN',
   /** 侧边栏副标题 */
   tagline: '记录与思考',

@@ -2,7 +2,7 @@
 
 个人博客源码。基于 [Astro](https://astro.build) 构建，纯静态、零后端，托管在 GitHub Pages。
 
-线上地址：<https://leijingyang.github.io>
+线上地址：<https://leiemo.github.io>
 
 ## 写一篇新文章
 
