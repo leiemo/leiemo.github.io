@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostItem from '../../components/PostItem.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -9,20 +9,18 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 ---
 
 <BaseLayout title="文章" description="全部文章列表">
-  <div class="section-head">
-    <h2>全部文章</h2>
-    <span class="meta">共 {posts.length} 篇</span>
-  </div>
+  <header class="page-head">
+    <h1>文章</h1>
+    <span class="count">{posts.length} 篇</span>
+  </header>
 
   {
     posts.length > 0 ? (
-      <ul class="post-list">
+      <ol class="entry-list">
         {posts.map((post) => (
-          <li>
-            <PostCard post={post} />
-          </li>
+          <PostItem post={post} />
         ))}
-      </ul>
+      </ol>
     ) : (
       <p class="empty">还没有文章。</p>
     )

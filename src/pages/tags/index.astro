@@ -13,21 +13,23 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
 ---
 
 <BaseLayout title="标签" description="按标签浏览全部文章">
-  <div class="section-head">
-    <h2>标签</h2>
-    <span class="meta">共 {tags.length} 个</span>
-  </div>
+  <header class="page-head">
+    <h1>标签</h1>
+    <span class="count">{tags.length} 个</span>
+  </header>
 
   {
     tags.length > 0 ? (
-      <div class="tag-cloud">
+      <ul class="tag-list">
         {tags.map(([tag, count]) => (
-          <a href={`/tags/${tag}/`}>
-            {tag}
-            <span class="count">{count}</span>
-          </a>
+          <li>
+            <a href={`/tags/${encodeURIComponent(tag)}/`}>
+              {tag}
+              <span class="n">{count}</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     ) : (
       <p class="empty">还没有标签。</p>
     )

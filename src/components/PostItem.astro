@@ -1,0 +1,34 @@
+---
+import { formatISODate, readingTime } from '../utils';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+const url = `/posts/${post.id}/`;
+const minutes = readingTime(post.body);
+---
+
+<li class="entry">
+  <div class="entry-meta">
+    <time datetime={pubDate.toISOString()}>{formatISODate(pubDate)}</time>
+    <span>{minutes} 分钟</span>
+  </div>
+
+  <a class="entry-title" href={url}>{title}</a>
+
+  {description && <p class="entry-desc">{description}</p>}
+
+  {
+    tags.length > 0 && (
+      <div class="entry-tags">
+        {tags.map((tag) => (
+          <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+        ))}
+      </div>
+    )
+  }
+</li>

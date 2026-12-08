@@ -31,15 +31,6 @@ const isActive = (href: string) => {
   if (href === '/posts/') return path === '/posts/' || path.startsWith('/posts/');
   return path.startsWith(href);
 };
-
-// 内联图标，避免额外字体文件
-const icons: Record<string, string> = {
-  home: '<path d="M3 10.2 12 3l9 7.2V21H3z"/><path d="M9 21v-7h6v7"/>',
-  posts: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  archive: '<path d="M3 7h18v13H3z"/><path d="M2 3h20v4H2z"/><path d="M9 12h6"/>',
-  tag: '<path d="M20 12.5 12.5 20 4 11.5V4h7.5z"/><circle cx="8.5" cy="8.5" r="1.2"/>',
-  user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>',
-};
 ---
 
 <!doctype html>
@@ -59,6 +50,7 @@ const icons: Record<string, string> = {
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} · RSS`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
+    <meta name="theme-color" content="#f7f4ed" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={ogTitle} />
@@ -91,100 +83,59 @@ const icons: Record<string, string> = {
   </head>
 
   <body>
-    <div class="shell">
-      <aside class="sidebar">
-        <a class="brand" href="/">
-          <span class="brand-mark">lei</span>
-          <span class="brand-text">
-            <span class="brand-name">{SITE.title}</span>
-            <span class="brand-sub">{SITE.tagline}</span>
-          </span>
-        </a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
+      <span id="theme-label">暗</span>
+    </button>
 
-        <nav class="nav" aria-label="主导航">
-          <span class="nav-group-label">导航</span>
-          {
-            NAV.map((item) => (
-              <a
-                class="nav-link"
-                href={item.href}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  set:html={icons[item.icon]}
-                />
-                {item.label}
-              </a>
-            ))
-          }
+    <div class="wrap">
+      <header class="site-head">
+        <a class="site-title" href="/">{SITE.title}</a>
+        <p class="site-tagline">{SITE.tagline}</p>
+        <nav aria-label="主导航">
+          <ul class="site-nav">
+            {
+              NAV.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li><a href="/rss.xml">订阅</a></li>
+          </ul>
         </nav>
-
-        <div class="sidebar-foot">
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
-            </svg>
-            <span>切换主题</span>
-          </button>
-
-          <div class="social-row">
-            <a href="https://github.com/leiemo" aria-label="GitHub" rel="noopener">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 2.5-.34c.85 0 1.71.12 2.5.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"></path>
-              </svg>
-            </a>
-            <a href="/rss.xml" aria-label="RSS 订阅">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <path d="M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor" stroke="none"></path>
-                <path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15"></path>
-              </svg>
-            </a>
-          </div>
-
-          <p class="copyright">
-            © {new Date().getFullYear()} {SITE.author}<br />
-            Built with Astro
-          </p>
-        </div>
-      </aside>
-
-      <div class="main">
-        <main class="wrap">
-          <slot />
-        </main>
-
-        <footer class="site-foot">
-          <div class="site-foot-inner">
-            <span>© {new Date().getFullYear()} {SITE.author} · 保留所有权利</span>
-            <span><a href="/rss.xml">RSS</a> · <a href="/sitemap-index.xml">Sitemap</a></span>
-          </div>
-        </footer>
-      </div>
+        <hr class="site-head-rule" />
+      </header>
     </div>
+
+    <main class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="site-foot-inner">
+          <span>© {new Date().getFullYear()} {SITE.author}</span>
+          <a href="/rss.xml">RSS</a>
+          <a href="/sitemap-index.xml">Sitemap</a>
+        </div>
+      </div>
+    </footer>
 
     <script is:inline>
       (function () {
         var btn = document.getElementById('theme-toggle');
+        var label = document.getElementById('theme-label');
         if (!btn) return;
+
+        function sync() {
+          var dark = document.documentElement.dataset.theme === 'dark';
+          if (label) label.textContent = dark ? '亮' : '暗';
+          btn.setAttribute('aria-label', dark ? '切换到浅色' : '切换到深色');
+        }
+
+        sync();
         btn.addEventListener('click', function () {
           var next =
             document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -192,6 +143,7 @@ const icons: Record<string, string> = {
           try {
             localStorage.setItem('theme', next);
           } catch (e) {}
+          sync();
         });
       })();
     </script>

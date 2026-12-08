@@ -29,7 +29,7 @@ export function readingTime(body: string | undefined): number {
     .replace(/<[^>]+>/g, '');
   const cjk = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
   const words = (text.replace(/[\u4e00-\u9fa5]/g, ' ').match(/[A-Za-z0-9]+/g) || []).length;
-  return Math.max(1, Math.round((cjk / 400 + words / 200) * 10) / 10);
+  return Math.max(1, Math.round(cjk / 400 + words / 200));
 }
 
 /** 截断文本，用于列表摘要 */

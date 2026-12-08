@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostItem from '../../components/PostItem.astro';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -28,16 +28,14 @@ const { tag, posts } = Astro.props;
 ---
 
 <BaseLayout title={`标签：${tag}`} description={`标签「${tag}」下的全部文章`}>
-  <div class="section-head">
-    <h2>标签：{tag}</h2>
-    <a href="/tags/">← 全部标签</a>
-  </div>
+  <header class="page-head">
+    <h1>{tag}</h1>
+    <span class="count">{posts.length} 篇 · <a href="/tags/">全部标签</a></span>
+  </header>
 
-  <ul class="post-list">
+  <ol class="entry-list">
     {posts.map((post) => (
-      <li>
-        <PostCard post={post} />
-      </li>
+      <PostItem post={post} />
     ))}
-  </ul>
+  </ol>
 </BaseLayout>

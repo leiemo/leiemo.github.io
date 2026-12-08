@@ -45,8 +45,8 @@ git push
 ├── src/
 │   ├── content.config.ts          # 文章集合的字段校验
 │   ├── content/blog/              # 文章 Markdown
-│   ├── components/                # PostCard 等组件
-│   ├── layouts/BaseLayout.astro   # 页面骨架、SEO、侧边栏
+│   ├── components/                # PostItem（文章列表项）等组件
+│   ├── layouts/BaseLayout.astro   # 页面骨架、SEO、页头页脚
 │   ├── pages/                     # 路由：首页/文章/归档/标签/关于/404/RSS
 │   ├── styles/global.css          # 全站样式（含深色模式）
 │   ├── consts.ts                  # 站点名、导航等常量

@@ -4,32 +4,28 @@ import { SITE } from '../consts';
 ---
 
 <BaseLayout title="关于" description={`关于 ${SITE.author}`}>
-  <div class="article-head">
+  <header class="page-head">
     <h1>关于</h1>
-    <div class="meta">一个还在写的人</div>
-  </div>
+  </header>
 
   <div class="prose">
-    <p>
-      你好，我是 <strong>leiemo</strong>。这里是我的个人博客，用来记录学习、工作与生活里
-      值得留下的东西。
-    </p>
+    <p>我是 leiemo，写代码，也写字。</p>
 
     <p>
-      如果你想联系我，可以在
-      <a href="https://github.com/leiemo" rel="noopener">GitHub</a>
-      上找到我。
+      这个博客放在 GitHub Pages 上，用来存一些技术笔记、读书摘要和日常记录。想到什么写什么，
+      不一定有规律。
     </p>
 
-    <h2>关于这个站点</h2>
+    <h2>联系</h2>
     <p>
-      站点使用 <a href="https://astro.build" rel="noopener">Astro</a> 构建，托管在
-      GitHub Pages 上。没有数据库、没有后端，每次
-      <code>git push</code> 都会自动重新构建并发布。
+      可以在 <a href={SITE.github} rel="me noopener">GitHub</a> 上找到我，或者订阅
+      <a href="/rss.xml">RSS</a>。
     </p>
 
-    <blockquote>
-      <p>慢慢来，比较快。</p>
-    </blockquote>
+    <h2>这个站点</h2>
+    <p>
+      用 <a href="https://astro.build" rel="noopener">Astro</a> 构建，托管在 GitHub Pages 上。
+      没有数据库，也没有后端，每次 <code>git push</code> 都会自动重新构建并发布。
+    </p>
   </div>
 </BaseLayout>

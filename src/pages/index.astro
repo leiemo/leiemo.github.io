@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
+import PostItem from '../components/PostItem.astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../consts';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-const latest = posts.slice(0, 6);
+const latest = posts.slice(0, 8);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -22,70 +22,30 @@ const jsonLd = {
 <BaseLayout description={SITE.description}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
-  <section class="hero">
-    <span class="hero-eyebrow">持续更新中</span>
-    <h1>{SITE.title}</h1>
-    <p class="hero-sub">
-      <span id="typed">记录学习与生活里那些值得留下的瞬间。</span>
-      <span class="cursor" aria-hidden="true"></span>
-    </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/posts/">浏览文章</a>
-      <a class="btn" href="/about/">关于我</a>
-    </div>
-  </section>
+  <div class="intro">
+    <p>写代码，也写字。技术笔记、读书摘要、日常记录都放在这里。</p>
+    <p>写得慢，但尽量写清楚。</p>
+  </div>
 
-  <section>
-    <div class="section-head">
-      <h2>最新文章</h2>
-      <a href="/archives/">查看归档 →</a>
-    </div>
+  {
+    latest.length > 0 ? (
+      <ol class="entry-list">
+        {latest.map((post) => (
+          <PostItem post={post} />
+        ))}
+      </ol>
+    ) : (
+      <p class="empty">
+        还没有文章。在 <code>src/content/blog/</code> 下新建一个 Markdown 文件就能发布。
+      </p>
+    )
+  }
 
-    {
-      latest.length > 0 ? (
-        <ul class="post-list">
-          {latest.map((post) => (
-            <li>
-              <PostCard post={post} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="empty">还没有文章。在 <code>src/content/blog/</code> 下新建一个 Markdown 文件就能发布。</p>
-      )
-    }
-  </section>
-
-  <script is:inline>
-    (function () {
-      var strings = [
-        '记录学习与生活里那些值得留下的瞬间。',
-        '写代码，也写字。',
-        '慢慢来，比较快。',
-      ];
-      var el = document.getElementById('typed');
-      if (!el) return;
-      var i = 0;
-      var j = 0;
-      var deleting = false;
-
-      function tick() {
-        var current = strings[i];
-        j += deleting ? -1 : 1;
-        el.textContent = current.slice(0, j);
-
-        if (!deleting && j === current.length) {
-          deleting = true;
-          return setTimeout(tick, 1600);
-        }
-        if (deleting && j === 0) {
-          deleting = false;
-          i = (i + 1) % strings.length;
-          return setTimeout(tick, 320);
-        }
-        setTimeout(tick, deleting ? 40 : 90);
-      }
-      tick();
-    })();
-  </script>
+  {
+    posts.length > 0 && (
+      <p class="more">
+        <a href="/archives/">全部文章 →</a>
+      </p>
+    )
+  }
 </BaseLayout>

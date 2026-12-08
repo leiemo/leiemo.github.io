@@ -1,5 +1,5 @@
 export const SITE = {
-  /** 站点名，出现在 <title> 后缀和侧边栏 */
+  /** 站点名，出现在 <title> 后缀和页头 */
   title: 'leiemo 的博客',
   /** 作者署名 */
   author: 'leiemo',
@@ -8,14 +8,16 @@ export const SITE = {
   /** 生产环境地址，与 astro.config.mjs 的 site 保持一致 */
   url: 'https://leiemo.github.io',
   lang: 'zh-CN',
-  /** 侧边栏副标题 */
-  tagline: '记录与思考',
+  /** 页头副标题 */
+  tagline: '记录学习、工作与生活',
+  /** 页头 GitHub 链接 */
+  github: 'https://github.com/leiemo',
 } as const;
 
 export const NAV = [
-  { label: '主页', href: '/', icon: 'home' },
-  { label: '文章', href: '/posts/', icon: 'posts' },
-  { label: '归档', href: '/archives/', icon: 'archive' },
-  { label: '标签', href: '/tags/', icon: 'tag' },
-  { label: '关于', href: '/about/', icon: 'user' },
+  { label: '首页', href: '/' },
+  { label: '文章', href: '/posts/' },
+  { label: '归档', href: '/archives/' },
+  { label: '标签', href: '/tags/' },
+  { label: '关于', href: '/about/' },
 ] as const;
