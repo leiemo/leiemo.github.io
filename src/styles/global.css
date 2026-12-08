@@ -3,15 +3,15 @@
    ───────────────────────────────────────────── */
 
 :root {
-  --paper: #f7f4ed;
-  --paper-raised: #fbf9f4;
-  --ink: #24211d;
-  --ink-2: #55504a;
-  --ink-3: #8b8478;
-  --rule: #ded6c8;
-  --rule-soft: #ebe5d9;
-  --accent: #7d6a4f;
-  --code-bg: #f1ece1;
+  --paper: #e3d5b3;
+  --paper-raised: #e9ddc0;
+  --ink: #17130d;
+  --ink-2: #463d30;
+  --ink-3: #77694f;
+  --rule: #b8a781;
+  --rule-soft: #cbb995;
+  --accent: #9a3524;
+  --code-bg: #d9cba9;
 
   --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Source Han Serif CN',
     'SimSun', Georgia, 'Times New Roman', serif;
@@ -24,15 +24,15 @@
 }
 
 [data-theme='dark'] {
-  --paper: #16140f;
-  --paper-raised: #1c1914;
-  --ink: #e7e1d4;
-  --ink-2: #b6ad9e;
-  --ink-3: #7e776b;
-  --rule: #332d24;
-  --rule-soft: #262119;
-  --accent: #c8a17a;
-  --code-bg: #221e17;
+  --paper: #17130e;
+  --paper-raised: #1f1a13;
+  --ink: #e3d8c0;
+  --ink-2: #b5a88d;
+  --ink-3: #857a63;
+  --rule: #3a3225;
+  --rule-soft: #2a2419;
+  --accent: #c26248;
+  --code-bg: #221c14;
 }
 
 *,
@@ -47,6 +47,7 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -59,8 +60,26 @@ body {
   font-kerning: normal;
 }
 
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--ink) 0.5px, transparent 0.6px);
+  background-size: 4px 4px;
+  opacity: 0.035;
+}
+
+.wrap,
+main,
+.site-foot {
+  position: relative;
+  z-index: 1;
+}
+
 ::selection {
-  background: var(--rule);
+  background: rgba(157, 61, 43, 0.16);
   color: var(--ink);
 }
 
@@ -101,7 +120,8 @@ hr {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.6rem 1.75rem;
-  padding: 2.5rem 0 0;
+  padding: 2.5rem 0 1.1rem;
+  border-bottom: 3px double var(--rule);
 }
 
 .site-title {
@@ -115,7 +135,22 @@ hr {
 
 .site-title:hover {
   color: var(--ink);
-  opacity: 0.65;
+  opacity: 0.75;
+}
+
+/* 藏书印 */
+.site-title::after {
+  content: '記';
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.16em 0.2em 0.12em;
+  font-size: 0.58em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--paper-raised);
+  background: var(--accent);
+  transform: translateY(-0.36em);
 }
 
 .site-nav {
@@ -154,7 +189,7 @@ hr {
 
 .site-nav a[aria-current='page'] {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 /* ─────────────────────────────────────────────
@@ -167,6 +202,8 @@ hr {
 
 .hero-line {
   margin: 0;
+  padding-left: 1.15rem;
+  border-left: 2px solid var(--accent);
   min-height: 3.2em;
   font-size: clamp(1.75rem, 1rem + 2.8vw, 2.625rem);
   font-weight: 700;
@@ -203,9 +240,9 @@ hr {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.35rem 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 0.25rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 3px double var(--rule);
+  margin-bottom: 0.4rem;
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -348,7 +385,7 @@ main {
 }
 
 .entry-tags a {
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--accent) 82%, var(--ink));
 }
 
 .entry-tags a:hover {
@@ -377,7 +414,7 @@ main {
    ───────────────────────────────────────────── */
 
 .article-head {
-  margin: 0 0 2.5rem;
+  margin: 0 0 2.25rem;
 }
 
 .article-title {
@@ -400,7 +437,7 @@ main {
 }
 
 .article-meta a {
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--accent) 82%, var(--ink));
 }
 
 .article-meta a:hover {
@@ -533,6 +570,14 @@ main {
 
 .prose p {
   margin: 0 0 1.5em;
+  text-indent: 2em;
+}
+
+.prose blockquote p,
+.prose li p,
+.prose td p,
+.prose th p {
+  text-indent: 0;
 }
 
 .prose h2 {
@@ -592,7 +637,7 @@ main {
 .prose blockquote {
   margin: 1.8em 0;
   padding: 0 0 0 1.1rem;
-  border-left: 2px solid var(--rule);
+  border-left: 2px solid var(--accent);
   color: var(--ink-2);
 }
 
@@ -693,7 +738,7 @@ main {
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--rule);
   font-family: var(--mono);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
@@ -795,7 +840,7 @@ main {
 }
 
 .site-foot {
-  border-top: 1px solid var(--rule);
+  border-top: 3px double var(--rule);
   padding: 2rem 0 3.5rem;
 }
 
@@ -847,6 +892,7 @@ main {
   }
 
   .hero-line {
+    padding-left: 0.85rem;
     min-height: 3.4em;
   }
 

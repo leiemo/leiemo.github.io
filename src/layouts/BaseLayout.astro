@@ -1,5 +1,6 @@
 ---
 import { SITE, NAV } from '../consts';
+import { formatHanziYear } from '../utils';
 import '../styles/global.css';
 
 interface Props {
@@ -50,7 +51,7 @@ const isActive = (href: string) => {
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} · RSS`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta name="theme-color" content="#f7f4ed" />
+    <meta name="theme-color" content="#e3d5b3" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={ogTitle} />
@@ -115,7 +116,7 @@ const isActive = (href: string) => {
     <footer class="site-foot">
       <div class="wrap">
         <div class="site-foot-inner">
-          <span>© {new Date().getFullYear()} {SITE.author}</span>
+          <span>© {formatHanziYear(new Date())} {SITE.author}</span>
           <a href="/rss.xml">RSS</a>
           <a href="/sitemap-index.xml">Sitemap</a>
         </div>

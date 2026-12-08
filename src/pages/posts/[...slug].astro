@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../consts';
-import { formatISODate, readingTime } from '../../utils';
+import { formatHanziDate, formatISODate, readingTime } from '../../utils';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -63,7 +63,7 @@ const jsonLd = {
       <h1 class="article-title">{title}</h1>
 
       <div class="article-meta">
-        <time datetime={pubDate.toISOString()}>{formatISODate(pubDate)}</time>
+        <time datetime={formatISODate(pubDate)}>{formatHanziDate(pubDate)}</time>
         <span>{minutes} 分钟</span>
         {tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
       </div>

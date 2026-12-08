@@ -37,3 +37,34 @@ export function excerpt(text: string, len = 120): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   return clean.length > len ? clean.slice(0, len) + '…' : clean;
 }
+
+const HANZI_DIGITS = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+/** 1–99 → 汉字 */
+function numToHanzi(n: number): string {
+  if (n < 10) return HANZI_DIGITS[n];
+  if (n === 10) return '十';
+  if (n < 20) return '十' + HANZI_DIGITS[n - 10];
+  const tens = Math.floor(n / 10);
+  const ones = n % 10;
+  return HANZI_DIGITS[tens] + '十' + (ones ? HANZI_DIGITS[ones] : '');
+}
+
+/** 年份逐位转汉字：2026 → 二〇二六 */
+function yearToHanzi(y: number): string {
+  return String(y)
+    .split('')
+    .map((d) => HANZI_DIGITS[Number(d)])
+    .join('');
+}
+
+/** 古书式日期：二〇二六年十二月八日 */
+export function formatHanziDate(date: Date): string {
+  const [y, m, d] = formatISODate(date).split('-').map(Number);
+  return `${yearToHanzi(y)}年${numToHanzi(m)}月${numToHanzi(d)}日`;
+}
+
+/** 只转年份：二〇二六 */
+export function formatHanziYear(date: Date): string {
+  return yearToHanzi(Number(formatISODate(date).slice(0, 4)));
+}
