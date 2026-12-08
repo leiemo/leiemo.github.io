@@ -2,12 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostItem from '../components/PostItem.astro';
 import { getCollection } from 'astro:content';
-import { SITE } from '../consts';
+import { SITE, LINES } from '../consts';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 const latest = posts.slice(0, 8);
+
+const lines = [...LINES];
+const start = Math.floor(Date.now() / 86400000) % lines.length;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -22,30 +25,92 @@ const jsonLd = {
 <BaseLayout description={SITE.description}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
-  <div class="intro">
-    <p>写代码，也写字。技术笔记、读书摘要、日常记录都放在这里。</p>
-    <p>写得慢，但尽量写清楚。</p>
-  </div>
+  <section class="hero">
+    <p class="hero-line" id="hero-line" data-lines={JSON.stringify(lines)}>
+      <span id="hero-text">{lines[start]}</span>
+    </p>
+    <a class="hero-hint" href="#recent">向下滚动 ↓</a>
+  </section>
 
-  {
-    latest.length > 0 ? (
-      <ol class="entry-list">
-        {latest.map((post) => (
-          <PostItem post={post} />
-        ))}
-      </ol>
-    ) : (
-      <p class="empty">
-        还没有文章。在 <code>src/content/blog/</code> 下新建一个 Markdown 文件就能发布。
-      </p>
-    )
-  }
+  <section id="recent">
+    <div class="section-head">
+      <span>最近</span>
+      <a href="/archives/">全部归档 →</a>
+    </div>
 
-  {
-    posts.length > 0 && (
-      <p class="more">
-        <a href="/archives/">全部文章 →</a>
-      </p>
-    )
-  }
+    {
+      latest.length > 0 ? (
+        <ol class="entry-list">
+          {latest.map((post) => (
+            <PostItem post={post} />
+          ))}
+        </ol>
+      ) : (
+        <p class="empty">
+          还没有文章。在 <code>src/content/blog/</code> 下新建一个 Markdown 文件就能发布。
+        </p>
+      )
+    }
+  </section>
+
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('hero-line');
+      var txt = document.getElementById('hero-text');
+      if (!el || !txt) return;
+
+      var lines;
+      try {
+        lines = JSON.parse(el.getAttribute('data-lines') || '[]');
+      } catch (e) {
+        return;
+      }
+      if (!lines || lines.length < 2) return;
+
+      // 每天从不同的一句开始
+      var i = Math.floor(Date.now() / 86400000) % lines.length;
+      txt.textContent = lines[i];
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var timer = null;
+      var busy = false;
+      var paused = false;
+
+      function advance() {
+        if (paused || busy) return;
+        busy = true;
+        el.classList.add('is-out');
+        setTimeout(function () {
+          i = (i + 1) % lines.length;
+          txt.textContent = lines[i];
+          el.classList.remove('is-out');
+          busy = false;
+        }, 430);
+      }
+
+      function startLoop() {
+        if (!timer) timer = setInterval(advance, 10000);
+      }
+
+      function stopLoop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      el.addEventListener('mouseenter', function () {
+        paused = true;
+      });
+      el.addEventListener('mouseleave', function () {
+        paused = false;
+      });
+      document.addEventListener('visibilitychange', function () {
+        document.hidden ? stopLoop() : startLoop();
+      });
+
+      startLoop();
+    })();
+  </script>
 </BaseLayout>

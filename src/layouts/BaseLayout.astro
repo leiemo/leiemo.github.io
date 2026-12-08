@@ -83,14 +83,9 @@ const isActive = (href: string) => {
   </head>
 
   <body>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
-      <span id="theme-label">暗</span>
-    </button>
-
     <div class="wrap">
       <header class="site-head">
         <a class="site-title" href="/">{SITE.title}</a>
-        <p class="site-tagline">{SITE.tagline}</p>
         <nav aria-label="主导航">
           <ul class="site-nav">
             {
@@ -103,9 +98,13 @@ const isActive = (href: string) => {
               ))
             }
             <li><a href="/rss.xml">订阅</a></li>
+            <li>
+              <button class="nav-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
+                <span id="theme-label">暗</span>
+              </button>
+            </li>
           </ul>
         </nav>
-        <hr class="site-head-rule" />
       </header>
     </div>
 
