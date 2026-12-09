@@ -11,6 +11,7 @@ interface Props {
   modifiedTime?: string;
   tags?: string[];
   noindex?: boolean;
+  particles?: boolean;
 }
 
 const {
@@ -21,6 +22,7 @@ const {
   modifiedTime,
   tags = [],
   noindex = false,
+  particles = false,
 } = Astro.props;
 
 const ogTitle = title ? `${title} | ${SITE.title}` : SITE.title;
@@ -84,6 +86,8 @@ const isActive = (href: string) => {
   </head>
 
   <body>
+    {particles && <canvas id="particles" class="particles" aria-hidden="true"></canvas>}
+
     <div class="wrap">
       <header class="site-head">
         <a class="site-title" href="/">{SITE.title}</a>

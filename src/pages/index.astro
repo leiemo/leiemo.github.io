@@ -22,7 +22,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout description={SITE.description}>
+<BaseLayout description={SITE.description} particles>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
   <section class="hero">
@@ -111,6 +111,148 @@ const jsonLd = {
       });
 
       startLoop();
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var canvas = document.getElementById('particles');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = 0;
+      var h = 0;
+      var parts = [];
+      var ink = [23, 19, 13];
+      var accent = [154, 53, 36];
+      var raf = 0;
+
+      function parse(hex) {
+        hex = (hex || '').replace('#', '').trim();
+        if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        if (hex.length !== 6) return [23, 19, 13];
+        var n = parseInt(hex, 16);
+        return isNaN(n) ? [23, 19, 13] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function readColors() {
+        var cs = getComputedStyle(document.documentElement);
+        ink = parse(cs.getPropertyValue('--ink'));
+        accent = parse(cs.getPropertyValue('--accent'));
+      }
+
+      function make(anywhere) {
+        var red = Math.random() < 0.18;
+        return {
+          x: Math.random() * w,
+          y: anywhere ? Math.random() * h : h + 8,
+          r: 0.5 + Math.random() * 1.2,
+          vy: 0.05 + Math.random() * 0.16,
+          drift: 0.2 + Math.random() * 0.6,
+          phase: Math.random() * 6.283,
+          c: red ? accent : ink,
+          a: (red ? 0.15 : 0.09) + Math.random() * 0.16,
+        };
+      }
+
+      function seed() {
+        var count = Math.max(16, Math.min(72, Math.round((w * h) / 26000)));
+        parts = [];
+        for (var i = 0; i < count; i++) parts.push(make(true));
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed();
+      }
+
+      function paint(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          var tw = 0.55 + 0.45 * Math.sin(t * 0.0007 + p.phase);
+          var a = Math.max(0, p.a * tw);
+          var rgb = p.c[0] + ',' + p.c[1] + ',' + p.c[2];
+          if (p.r > 1.15) {
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(' + rgb + ',' + (a * 0.3).toFixed(3) + ')';
+            ctx.arc(p.x, p.y, p.r * 3.4, 0, 6.283);
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
+          ctx.arc(p.x, p.y, p.r, 0, 6.283);
+          ctx.fill();
+        }
+      }
+
+      var last = 0;
+
+      function step(t) {
+        var now = t || 0;
+        var dt = last ? Math.min(48, now - last) : 16;
+        last = now;
+        var k = dt / 16.67;
+
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          p.y -= p.vy * k;
+          p.x += Math.cos(now * 0.00018 + p.phase) * 0.16 * p.drift * k;
+          if (p.y < -10 || p.x < -24 || p.x > w + 24) {
+            var fresh = make(false);
+            fresh.x = Math.random() * w;
+            parts[i] = fresh;
+          }
+        }
+
+        paint(now);
+        raf = requestAnimationFrame(step);
+      }
+
+      function start() {
+        if (raf) return;
+        last = 0;
+        raf = requestAnimationFrame(step);
+      }
+
+      function stop() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      readColors();
+      resize();
+
+      if (reduce) {
+        paint(0);
+      } else {
+        start();
+        document.addEventListener('visibilitychange', function () {
+          document.hidden ? stop() : start();
+        });
+
+        var timer = 0;
+        window.addEventListener('resize', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            resize();
+            stop();
+            start();
+          }, 160);
+        });
+      }
+
+      new MutationObserver(function () {
+        readColors();
+        if (reduce) paint(0);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     })();
   </script>
 </BaseLayout>
