@@ -1,49 +1,209 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { formatHanziYear, formatISODate } from '../utils';
+import { formatHanziYear, formatISODate, numToHanzi } from '../utils';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const byYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
-  const year = String(post.data.pubDate.getFullYear());
-  (acc[year] ??= []).push(post);
-  return acc;
-}, {});
+const rows = posts.map((post) => {
+  const iso = formatISODate(post.data.pubDate);
+  return {
+    post,
+    year: iso.slice(0, 4),
+    month: iso.slice(5, 7),
+    day: iso.slice(8, 10),
+    tags: post.data.tags,
+  };
+});
 
-const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+const years = [...new Set(rows.map((r) => r.year))].sort((a, b) => Number(b) - Number(a));
+const byYear = new Map(years.map((y) => [y, rows.filter((r) => r.year === y)]));
+
+const months = [...new Set(rows.map((r) => r.month))].sort((a, b) => Number(b) - Number(a));
+
+const tagCounts = new Map<string, number>();
+for (const row of rows) {
+  for (const tag of row.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCounts.keys()].sort(
+  (a, b) => (tagCounts.get(b) ?? 0) - (tagCounts.get(a) ?? 0) || a.localeCompare(b, 'zh')
+);
 ---
 
-<BaseLayout title="归档" description="按年份归档的全部文章">
+<BaseLayout title="归档" description="按年份归档的全部文章，可按年月与类型筛选">
   <header class="page-head">
     <h1>归档</h1>
     <span class="count">{posts.length} 篇</span>
   </header>
 
   {
-    years.length > 0 ? (
-      years.map((year) => (
-        <section class="year">
-          <div class="year-head">
-            <span>{formatHanziYear(byYear[year][0].data.pubDate)}</span>
-            <span>{byYear[year].length} 篇</span>
+    posts.length > 0 && (
+      <>
+        <div class="filter" role="group" aria-label="筛选文章">
+          <div class="filter-field">
+            <label for="f-year">年</label>
+            <span>
+              <select id="f-year">
+                <option value="">全部</option>
+                {years.map((year) => (
+                  <option value={year}>{formatHanziYear(byYear.get(year)![0].post.data.pubDate)}</option>
+                ))}
+              </select>
+            </span>
           </div>
-          <ul class="year-list">
-            {byYear[year].map((post) => (
-              <li>
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {formatISODate(post.data.pubDate).slice(5)}
-                </time>
-                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    ) : (
-      <p class="empty">还没有文章。</p>
+
+          <div class="filter-field">
+            <label for="f-month">月</label>
+            <span>
+              <select id="f-month">
+                <option value="">全部</option>
+                {months.map((month) => (
+                  <option value={month}>{numToHanzi(Number(month))} 月</option>
+                ))}
+              </select>
+            </span>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-type">类型</label>
+            <span>
+              <select id="f-type">
+                <option value="">全部</option>
+                {tags.map((tag) => (
+                  <option value={tag}>{tag}</option>
+                ))}
+              </select>
+            </span>
+          </div>
+
+          <span class="filter-count" id="filter-count" aria-live="polite">
+            共 {posts.length} 篇
+          </span>
+        </div>
+
+        {years.map((year) => (
+          <section class="year">
+            <div class="year-head">
+              <span>{formatHanziYear(byYear.get(year)![0].post.data.pubDate)}</span>
+              <span class="year-count">{byYear.get(year)!.length} 篇</span>
+            </div>
+            <ul class="year-list">
+              {byYear.get(year)!.map(({ post, month, day, tags }) => (
+                <li data-year={year} data-month={month} data-tags={tags.join('|')}>
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {month}-{day}
+                  </time>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <p class="empty" id="filter-empty" hidden>没有符合条件的文章。</p>
+      </>
     )
   }
+
+  {posts.length === 0 && <p class="empty">还没有文章。</p>}
 </BaseLayout>
+
+<script>
+  const fYear = document.getElementById('f-year') as HTMLSelectElement | null;
+  const fMonth = document.getElementById('f-month') as HTMLSelectElement | null;
+  const fType = document.getElementById('f-type') as HTMLSelectElement | null;
+  const counter = document.getElementById('filter-count');
+  const empty = document.getElementById('filter-empty');
+  const items = [...document.querySelectorAll<HTMLElement>('.year-list > li')];
+  const sections = [...document.querySelectorAll<HTMLElement>('.year')];
+
+  if (fYear && fMonth && fType && counter && items.length) {
+    const HANZI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+    // 每年实际存在的月份，用于让「月」随「年」收窄
+    const monthsByYear = new Map<string, Set<string>>();
+    for (const li of items) {
+      const y = li.dataset.year ?? '';
+      const m = li.dataset.month ?? '';
+      if (!monthsByYear.has(y)) monthsByYear.set(y, new Set());
+      monthsByYear.get(y)!.add(m);
+    }
+
+    const renderMonths = () => {
+      const year = fYear.value;
+      const allowed = year ? monthsByYear.get(year) : null;
+      const current = fMonth.value;
+      const options = ['<option value="">全部</option>'];
+      const list = [...(allowed ?? new Set([...monthsByYear.values()].flatMap((s) => [...s])))]
+        .map(Number)
+        .sort((a, b) => b - a);
+      for (const m of list) {
+        const v = String(m).padStart(2, '0');
+        options.push(`<option value="${v}">${HANZI[m - 1]} 月</option>`);
+      }
+      fMonth.innerHTML = options.join('');
+      if (list.some((m) => String(m).padStart(2, '0') === current)) fMonth.value = current;
+    };
+
+    const apply = () => {
+      const year = fYear.value;
+      const month = fMonth.value;
+      const type = fType.value;
+      let shown = 0;
+
+      for (const li of items) {
+        const ok =
+          (!year || li.dataset.year === year) &&
+          (!month || li.dataset.month === month) &&
+          (!type || `|${li.dataset.tags}|`.includes(`|${type}|`));
+        li.hidden = !ok;
+        if (ok) shown += 1;
+      }
+
+      for (const section of sections) {
+        const visible = section.querySelectorAll<HTMLElement>('li:not([hidden])').length;
+        section.hidden = visible === 0;
+        const badge = section.querySelector('.year-count');
+        if (badge) badge.textContent = `${visible} 篇`;
+      }
+
+      counter.textContent = `共 ${shown} 篇`;
+      if (empty) empty.hidden = shown > 0;
+
+      const params = new URLSearchParams();
+      if (year) params.set('year', year);
+      if (month) params.set('month', month);
+      if (type) params.set('tag', type);
+      const qs = params.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    };
+
+    const initial = new URLSearchParams(location.search);
+    const iy = initial.get('year');
+    if (iy) {
+      fYear.value = iy;
+      if (fYear.value !== iy) fYear.value = '';
+    }
+    renderMonths();
+    const im = initial.get('month');
+    if (im) {
+      fMonth.value = im;
+      if (fMonth.value !== im) fMonth.value = '';
+    }
+    const it = initial.get('tag');
+    if (it) {
+      fType.value = it;
+      if (fType.value !== it) fType.value = '';
+    }
+
+    fYear.addEventListener('change', () => {
+      renderMonths();
+      apply();
+    });
+    fMonth.addEventListener('change', apply);
+    fType.addEventListener('change', apply);
+    apply();
+  }
+</script>

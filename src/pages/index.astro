@@ -159,7 +159,11 @@ const jsonLd = {
       }
 
       function seed() {
-        var count = Math.max(16, Math.min(72, Math.round((w * h) / 26000)));
+        var narrow = w < 700;
+        var count = Math.max(
+          narrow ? 30 : 16,
+          Math.min(narrow ? 96 : 72, Math.round((w * h) / (narrow ? 8200 : 26000)))
+        );
         parts = [];
         for (var i = 0; i < count; i++) parts.push(make(true));
       }

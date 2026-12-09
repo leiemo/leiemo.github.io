@@ -60,6 +60,10 @@ body {
   font-kerning: normal;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .particles {
   position: fixed;
   inset: 0;
@@ -737,7 +741,83 @@ main {
    归档 / 标签
    ───────────────────────────────────────────── */
 
-.year + .year {
+.year + /* 归档筛选 */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.85rem 1.6rem;
+  margin: 0 0 2.75rem;
+  padding: 1rem 1.15rem 0.9rem;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-raised);
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.filter-field > span {
+  position: relative;
+  display: inline-flex;
+}
+
+.filter-field label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+  text-indent: 0.22em;
+}
+
+.filter-field > span::after {
+  content: '▾';
+  position: absolute;
+  right: 0.15rem;
+  top: 50%;
+  transform: translateY(-60%);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.filter select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.22rem 1.75rem 0.22rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.filter select:hover {
+  border-bottom-color: var(--ink-3);
+}
+
+.filter select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.filter-count {
+  margin-left: auto;
+  padding-bottom: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.year {
   margin-top: 2.5rem;
 }
 
@@ -910,6 +990,27 @@ main {
 }
 
 @media (max-width: 640px) {
+  .filter {
+    gap: 0.7rem 1.2rem;
+    padding: 0.85rem 0.9rem 0.75rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .filter-field {
+    flex: 1 1 5.5rem;
+  }
+
+  .filter select {
+    width: 100%;
+    padding-right: 1.6rem;
+  }
+
+  .filter-count {
+    margin-left: 0;
+    width: 100%;
+    padding-bottom: 0;
+  }
+
   :root {
     --gutter: 1.15rem;
   }

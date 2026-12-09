@@ -41,7 +41,7 @@ export function excerpt(text: string, len = 120): string {
 const HANZI_DIGITS = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
 /** 1–99 → 汉字 */
-function numToHanzi(n: number): string {
+export function numToHanzi(n: number): string {
   if (n < 10) return HANZI_DIGITS[n];
   if (n === 10) return '十';
   if (n < 20) return '十' + HANZI_DIGITS[n - 10];
