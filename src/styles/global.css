@@ -809,6 +809,43 @@ main {
    其它
    ───────────────────────────────────────────── */
 
+.feed-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin: 1.8rem 0;
+  padding: 0.9rem 1rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule-soft);
+}
+
+.feed-box code {
+  flex: 1 1 16rem;
+  padding: 0;
+  background: none;
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.copy {
+  appearance: none;
+  margin-left: auto;
+  padding: 0.28rem 0.75rem;
+  background: none;
+  border: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .empty {
   color: var(--ink-3);
   font-size: 0.9375rem;

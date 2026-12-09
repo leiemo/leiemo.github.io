@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+
+const feed = new URL('/rss.xml', SITE.url).href;
+---
+
+<BaseLayout title="订阅" description="用 RSS 订阅这个博客，新文章会自己出现在阅读器里。">
+  <header class="page-head">
+    <h1>订阅</h1>
+    <span class="count">RSS</span>
+  </header>
+
+  <div class="prose">
+    <p>
+      这里没有邮件列表，也没有推送通知，只有一个 RSS 地址。把它放进任意阅读器，以后有新文章，
+      它会自己出现，不用再回来翻。
+    </p>
+
+    <div class="feed-box">
+      <code>{feed}</code>
+      <button class="copy" type="button" data-copy={feed}>复制</button>
+    </div>
+
+    <h2>用什么读</h2>
+    <p>
+      网页版的 <a href="https://feedly.com" rel="noopener">Feedly</a> 和
+      <a href="https://www.inoreader.com" rel="noopener">Inoreader</a> 打开就能加；
+      苹果上是 <a href="https://reeder.app" rel="noopener">Reeder</a>，安卓可以试
+      <a href="https://github.com/Ashinch/ReadYou" rel="noopener">ReadYou</a>；
+      想自己搭一台，<a href="https://freshrss.org" rel="noopener">FreshRSS</a> 最省事。
+    </p>
+
+    <h2>RSS 是什么</h2>
+    <p>
+      一种很老的格式。站点把最近的文章打包成一个文件，阅读器定时来取一次。没有算法，
+      没有推荐，订阅了谁，就只看得到谁。
+    </p>
+
+    <p>实在不想装阅读器，也可以直接 <a href="/archives/">翻归档</a>。</p>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var btn = document.querySelector('.copy');
+      if (!btn) return;
+      var text = btn.getAttribute('data-copy') || '';
+      var initial = btn.textContent;
+
+      function done() {
+        btn.textContent = '已复制';
+        setTimeout(function () {
+          btn.textContent = initial;
+        }, 1500);
+      }
+
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+          return;
+        }
+        var input = document.createElement('textarea');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {}
+        document.body.removeChild(input);
+      });
+    })();
+  </script>
+</BaseLayout>
