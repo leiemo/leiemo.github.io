@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostItem from '../../../components/PostItem.astro';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const folders = [...new Set(posts.map((post) => post.id.split('/')[0]))];
+
+  return folders.map((folder) => ({
+    params: { folder },
+    props: {
+      folder,
+      posts: posts
+        .filter((post) => post.id.split('/')[0] === folder)
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+interface Props {
+  folder: string;
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { folder, posts } = Astro.props;
+
+/** URL 里的文件夹名可能被 Astro 小写化，显示时还原成原来的标签写法 */
+function labelOf(name: string, list: CollectionEntry<'blog'>[]): string {
+  for (const post of list) {
+    for (const tag of post.data.tags) {
+      if (tag === name || tag.toLowerCase() === name.toLowerCase()) return tag;
+    }
+  }
+  return name;
+}
+const label = labelOf(folder, posts);
+---
+
+<BaseLayout title={`${label} · 文件夹`} description={`标签「${label}」文件夹下的全部文章`}>
+  <header class="page-head">
+    <h1>{label}</h1>
+    <span class="count">
+      {posts.length} 篇 ·
+      <a href="/posts/">全部文章</a> ·
+      <a href={`/tags/${encodeURIComponent(label)}/`}>同标签的所有文章</a>
+    </span>
+  </header>
+
+  <ol class="entry-list">
+    {posts.map((post) => (
+      <PostItem post={post} />
+    ))}
+  </ol>
+</BaseLayout>

@@ -6,23 +6,67 @@ import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const counts = new Map<string, number>();
+for (const post of posts) {
+  const folder = post.id.split('/')[0];
+  counts.set(folder, (counts.get(folder) ?? 0) + 1);
+}
+/** URL 里的文件夹名可能被 Astro 小写化，显示时还原成原来的标签写法 */
+function labelOf(folder: string): string {
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      if (tag === folder || tag.toLowerCase() === folder.toLowerCase()) return tag;
+    }
+  }
+  return folder;
+}
+const folders = [...counts.entries()]
+  .map(([folder, count]) => ({ folder, label: labelOf(folder), count }))
+  .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 ---
 
-<BaseLayout title="文章" description="全部文章列表">
+<BaseLayout title="文章" description="全部文章列表，按标签文件夹分开存放">
   <header class="page-head">
     <h1>文章</h1>
-    <span class="count">{posts.length} 篇</span>
+    <span class="count">{posts.length} 篇 · {folders.length} 个文件夹</span>
   </header>
 
   {
-    posts.length > 0 ? (
-      <ol class="entry-list">
-        {posts.map((post) => (
-          <PostItem post={post} />
-        ))}
-      </ol>
-    ) : (
-      <p class="empty">还没有文章。</p>
+    folders.length > 0 && (
+      <section>
+        <div class="section-head">
+          <span>文件夹</span>
+          <a href="/tags/">全部标签 →</a>
+        </div>
+        <ul class="tag-list">
+          {folders.map(({ folder, label, count }) => (
+            <li>
+              <a href={`/posts/${encodeURIComponent(folder)}/`}>
+                {label}
+                <span class="n">{count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
+
+  <section>
+    <div class="section-head">
+      <span>全部文章</span>
+    </div>
+    {
+      posts.length > 0 ? (
+        <ol class="entry-list">
+          {posts.map((post) => (
+            <PostItem post={post} />
+          ))}
+        </ol>
+      ) : (
+        <p class="empty">还没有文章。</p>
+      )
+    }
+  </section>
 </BaseLayout>

@@ -6,7 +6,9 @@
 
 ## 写一篇新文章
 
-在 `src/content/blog/` 下新建 Markdown 文件，文件名就是 URL：
+所有文章放在 `src/content/blog/` 这一个总文件夹里，再按**第一个标签**分到小文件夹里，例如 `src/content/blog/随笔/hello-world.md`，对应的地址是 `/posts/随笔/hello-world/`。
+
+新建文件时放进标签对应的小文件夹（没有就先建一个），文件名就是 URL 的最后一段：
 
 ```md
 ---
@@ -44,7 +46,7 @@ git push
 ├── public/                        # 原样复制的静态资源（favicon 等）
 ├── src/
 │   ├── content.config.ts          # 文章集合的字段校验
-│   ├── content/blog/              # 文章 Markdown
+│   ├── content/blog/              # 全部文章，按第一个标签分子文件夹
 │   ├── components/                # PostItem（文章列表项）等组件
 │   ├── layouts/BaseLayout.astro   # 页面骨架、SEO、页头页脚
 │   ├── pages/                     # 路由：首页/文章/归档/标签/关于/404/RSS
