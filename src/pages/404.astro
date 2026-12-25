@@ -1,15 +1,377 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { LINES } from '../consts';
 ---
 
-<BaseLayout title="页面不存在" description="你要找的页面不在这里。" noindex>
-  <div class="notfound">
-    <div class="code">404</div>
-    <p>这一页不存在，也可能是被删掉了。</p>
-    <p class="more">
-      <a href="/">回首页</a>
-      <span style="color:var(--ink-3); margin:0 0.6rem;">/</span>
-      <a href="/archives/">看归档</a>
+<BaseLayout title="404 · 此页不在" description="你要找的页面不存在，可能是地址写错了，或者它已经被删掉了。" noindex>
+  <section class="lost">
+    <div class="lost-watermark" aria-hidden="true">無</div>
+
+    <p class="lost-kicker">404 · 此頁不存</p>
+    <h1 class="lost-title">此页不在。</h1>
+
+    <p class="lost-lede">
+      你找的 <code id="lost-path">这一页</code> 地址可能写错了，也可能已经被删掉了。搜一下，或者从这里绕回站里。
     </p>
-  </div>
+
+    <div class="lost-search">
+      <label for="lost-q">搜一搜</label>
+      <input
+        id="lost-q"
+        type="search"
+        placeholder="标题、标签或正文里的词"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <p class="lost-status" id="lost-status" role="status"></p>
+    <ul class="lost-results" id="lost-results" hidden></ul>
+
+    <nav class="lost-links" aria-label="回到站内">
+      <a href="/">首页</a>
+      <a href="/posts/">全部文章</a>
+      <a href="/archives/">归档</a>
+      <a href="/tags/">标签</a>
+      <a href="/about/">关于</a>
+    </nav>
+
+    <p class="lost-quote" data-lines={JSON.stringify(LINES)}>
+      <span aria-hidden="true">“</span><span id="lost-line"></span><span aria-hidden="true">”</span>
+    </p>
+
+    <div class="lost-seal" aria-hidden="true">迷</div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // 显示访客找的地址
+      var pathEl = document.getElementById('lost-path');
+      if (pathEl) {
+        var path = location.pathname + location.search;
+        try {
+          path = decodeURIComponent(path);
+        } catch (e) {}
+        pathEl.textContent = path || '/';
+      }
+
+      // 每天换一句
+      var quoteEl = document.querySelector('.lost-quote');
+      var lineEl = document.getElementById('lost-line');
+      if (quoteEl && lineEl) {
+        try {
+          var lines = JSON.parse(quoteEl.getAttribute('data-lines') || '[]');
+          if (lines.length > 0) {
+            lineEl.textContent = lines[Math.floor(Date.now() / 86400000) % lines.length];
+          }
+        } catch (e) {}
+      }
+
+      // 站内搜索（构建时的 search.json）
+      var input = document.getElementById('lost-q');
+      var list = document.getElementById('lost-results');
+      var status = document.getElementById('lost-status');
+      if (!input || !list || !status) return;
+
+      var index = null;
+      var loading = null;
+      var timer = null;
+
+      function getIndex() {
+        if (index) return Promise.resolve(index);
+        if (!loading) {
+          loading = fetch('/search.json')
+            .then(function (res) {
+              if (!res.ok) throw new Error('http ' + res.status);
+              return res.json();
+            })
+            .then(function (rows) {
+              index = Array.isArray(rows) ? rows : [];
+              return index;
+            })
+            .catch(function (error) {
+              loading = null;
+              throw error;
+            });
+        }
+        return loading;
+      }
+
+      function render(rows) {
+        list.textContent = '';
+        if (rows.length === 0) {
+          list.hidden = true;
+          status.textContent = '没有找到相关文章，换个词试试，或者去归档页翻翻。';
+          return;
+        }
+        rows.forEach(function (row) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = row.url || '/posts/';
+          a.textContent = row.title || '(无标题)';
+          li.appendChild(a);
+          if (row.date) {
+            var time = document.createElement('time');
+            time.textContent = row.date;
+            li.appendChild(time);
+          }
+          list.appendChild(li);
+        });
+        list.hidden = false;
+        status.textContent = '';
+      }
+
+      function run() {
+        var query = input.value.trim().toLowerCase();
+        if (!query) {
+          list.hidden = true;
+          status.textContent = '';
+          return;
+        }
+        var terms = query.split(/\s+/).filter(Boolean);
+        getIndex()
+          .then(function (rows) {
+            var hits = rows.filter(function (row) {
+              var haystack = [
+                row.title || '',
+                row.description || '',
+                (row.tags || []).join(' '),
+                row.text || '',
+              ]
+                .join(' ')
+                .toLowerCase();
+              return terms.every(function (term) {
+                return haystack.indexOf(term) !== -1;
+              });
+            });
+            render(hits.slice(0, 6));
+          })
+          .catch(function () {
+            status.textContent = '搜索索引暂时取不到，可以直接去归档页找。';
+          });
+      }
+
+      input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(run, 140);
+      });
+
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          input.value = '';
+          list.hidden = true;
+          status.textContent = '';
+        }
+      });
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  .lost {
+    position: relative;
+    overflow: hidden;
+    padding: 3.2rem 0 5rem;
+    min-height: 52vh;
+  }
+
+  .lost > *:not(.lost-watermark) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 背景一个淡淡的大字 */
+  .lost-watermark {
+    position: absolute;
+    top: -0.22em;
+    right: -0.08em;
+    z-index: 0;
+    font-size: clamp(11rem, 38vw, 20rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--rule-soft);
+    opacity: 0.5;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .lost-kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+  }
+
+  .lost-title {
+    margin: 0.55rem 0 1rem;
+    font-size: clamp(2.25rem, 1.4rem + 4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+
+  .lost-lede {
+    max-width: 33rem;
+    margin: 0 0 2.2rem;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.95;
+  }
+
+  .lost-lede code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--code-bg);
+    padding: 0.12em 0.35em;
+    border-radius: 3px;
+    word-break: break-all;
+  }
+
+  .lost-search {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    max-width: 33rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 160ms ease;
+  }
+
+  .lost-search:focus-within {
+    border-bottom-color: var(--accent);
+  }
+
+  .lost-search label {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .lost-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1rem;
+    line-height: 1.8;
+    outline: none;
+  }
+
+  .lost-search input::placeholder {
+    color: var(--ink-3);
+    opacity: 0.75;
+  }
+
+  .lost-status {
+    min-height: 1.6em;
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+
+  .lost-results {
+    max-width: 33rem;
+    margin: 0 0 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lost-results li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed var(--rule-soft);
+  }
+
+  .lost-results a {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .lost-results a:hover {
+    color: var(--accent);
+  }
+
+  .lost-results time {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .lost-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.5rem;
+    margin: 2.4rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+  }
+
+  .lost-links a {
+    color: var(--ink-2);
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .lost-links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--rule);
+  }
+
+  .lost-quote {
+    max-width: 33rem;
+    min-height: 1.7em;
+    margin: 3rem 0 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-3);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .lost-seal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin-top: 2.2rem;
+    background: var(--accent);
+    color: var(--paper-raised);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 2px var(--paper);
+    transform: rotate(-4deg);
+  }
+
+  @media (max-width: 640px) {
+    .lost {
+      padding-top: 2.2rem;
+    }
+
+    .lost-watermark {
+      font-size: 12rem;
+      opacity: 0.35;
+    }
+
+    .lost-seal {
+      width: 2.8rem;
+      height: 2.8rem;
+      font-size: 1.4rem;
+    }
+  }
+</style>
